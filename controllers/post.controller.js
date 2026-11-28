@@ -69,8 +69,8 @@ async function editPost(req,res){
       if(!foundPost){
         return res.status(403).json({message: 'Post Not Found'})
      }
-      if(!String(foundPost.author._id) === String(req.user._id)){
-        return res.status(403).json({message: 'You are not able to change this Post'})
+      if(String(foundPost.author) !== String(req.user._id)){
+        return res.status(403).json({message: 'You are not allowed to modify this post'})
       }
       const{content,interest,image} = req.body
       const updatedPost = await Post.findByIdAndUpdate(req.params.postId,{
@@ -92,20 +92,17 @@ async function deletePost(req,res){
      if(!foundPost){
         return res.status(403).json({message: 'Post Not Found'})
      }
-      if(!String(foundPost.author._id) === String(req.user._id)){
-        return res.status(403).json({message: 'You are not able to delete this post'})
+      if(String(foundPost.author) !== String(req.user._id)){
+        return res.status(403).json({message: 'You are not allowed to delete this posts'})
       }
      const onePost = await Post.findByIdAndDelete(req.params.postId)
      res.sendStatus(204)
     }
     catch(err){
         console.log(err)
+        res.status(500).json({ message: 'Internal Server Error' });
     }
 }
-
-
-
-
 
 
 //Intrests Functions
