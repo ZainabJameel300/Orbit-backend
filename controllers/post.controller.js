@@ -63,8 +63,48 @@ async function getPostById(req,res){
     }
 }
 
+async function editPost(req,res){
+    try{
+      const foundPost = await Post.findById(req.params.postId)
+      if(!foundPost){
+        return res.status(403).json({message: 'Post Not Found'})
+     }
+      if(!String(foundPost.author._id) === String(req.user._id)){
+        return res.status(403).json({message: 'You are not able to change this Post'})
+      }
+      const{content,interest,image} = req.body
+      const updatedPost = await Post.findByIdAndUpdate(req.params.postId,{
+           content:content,
+            interest:interest,
+            image:image,
+      },{new:true, runValidators:true})
+         res.status(200).json(updatedPost)
+    }
+    catch(err){
+    console.log(err)
+    res.status(500).json({message:'Internal Server Error'})
+    }
+}
 
-//Comments Functions 
+async function deletePost(req,res){
+    try{
+     const foundPost = await Post.findById(req.params.postId)
+     if(!foundPost){
+        return res.status(403).json({message: 'Post Not Found'})
+     }
+      if(!String(foundPost.author._id) === String(req.user._id)){
+        return res.status(403).json({message: 'You are not able to delete this post'})
+      }
+     const onePost = await Post.findByIdAndDelete(req.params.postId)
+     res.sendStatus(204)
+    }
+    catch(err){
+        console.log(err)
+    }
+}
+
+
+
 
 
 
@@ -104,6 +144,10 @@ createPost,
 getAllPosts,
 getMyPosts,
 getPostById,
+editPost,
+deletePost,
+
+
 createIntrest,
 getAllIntrests
 };
