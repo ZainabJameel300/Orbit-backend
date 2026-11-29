@@ -1,0 +1,150 @@
+const Post = require("../models/Post");
+const Interest = require("../models/Interest");
+const User = require("../models/User")
+
+
+//Posts Functions 
+
+async function createPost(req,res){
+    try{
+        const{content,interest,image} = req.body
+        const createdPost = await Post.create({
+            content:content,
+            author: req.user._id,
+            interest:interest,
+            image:image,
+        })
+        res.status(201).json(createdPost)
+    }
+    catch(err){
+        if(err.name === 'ValidationError'){
+            return res.status(400).json({message:err.message})
+        }
+        console.log(err)
+
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function getAllPosts(req,res){
+    try{
+      const allPosts = await Post.find().populate('interest').populate('author')
+      res.status(200).json(allPosts)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function getMyPosts(req,res){
+    try{
+      const myPosts = await Post.find({author:req.user._id}).populate('interest').populate('author')
+      res.status(200).json(myPosts)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function getPostById(req,res){
+    try{
+    const foundPost = await Post.findById(req.params.postId).populate('author').populate('interest')
+      if(!foundPost){
+        return res.status(403).json({message: 'Post Not Found'})
+     }
+     const onePost = await Post.findById(req.params.postId).populate('author').populate('interest')
+     res.status(200).json(onePost)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function editPost(req,res){
+    try{
+      const foundPost = await Post.findById(req.params.postId)
+      if(!foundPost){
+        return res.status(403).json({message: 'Post Not Found'})
+     }
+      if(String(foundPost.author) !== String(req.user._id)){
+        return res.status(403).json({message: 'You are not allowed to modify this post'})
+      }
+      const{content,interest,image} = req.body
+      const updatedPost = await Post.findByIdAndUpdate(req.params.postId,{
+           content:content,
+            interest:interest,
+            image:image,
+      },{new:true, runValidators:true})
+         res.status(200).json(updatedPost)
+    }
+    catch(err){
+    console.log(err)
+    res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function deletePost(req,res){
+    try{
+     const foundPost = await Post.findById(req.params.postId)
+     if(!foundPost){
+        return res.status(403).json({message: 'Post Not Found'})
+     }
+      if(String(foundPost.author) !== String(req.user._id)){
+        return res.status(403).json({message: 'You are not allowed to delete this posts'})
+      }
+     const onePost = await Post.findByIdAndDelete(req.params.postId)
+     res.sendStatus(204)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
+}
+
+
+//Intrests Functions
+
+async function createIntrest(req,res){
+    try{
+        const{name} = req.body
+        const createdIntrest = await Interest.create({
+            name:name
+        })
+        res.status(201).json(createdIntrest)
+    }
+    catch(err){
+        if(err.name === 'ValidationError'){
+            return res.status(400).json({message:err.message})
+        }
+        console.log(err)
+
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+async function getAllIntrests(req,res){
+    try{
+      const allIntrests = await Interest.find()
+      res.status(200).json(allIntrests)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
+
+module.exports = {
+createPost,
+getAllPosts,
+getMyPosts,
+getPostById,
+editPost,
+deletePost,
+
+
+createIntrest,
+getAllIntrests
+};

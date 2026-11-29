@@ -7,8 +7,12 @@ const cors = require('cors')
 const connectToDB = require('./config/db.js')
 
 
+const dns = require("dns")
+dns.setServers(["8.8.8.8", "1.1.1.1"])
+
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
+const postRoutes = require('./routes/post.routes.js')
 const adminRoutes = require('./routes/admin.route')
 
 // Middleware
@@ -24,6 +28,7 @@ app.use(morgan('dev'))
 
 // Routes
 app.use('/auth',authRoutes)
+app.use('/post',postRoutes)
 app.use('/admin', adminRoutes)
 
 
