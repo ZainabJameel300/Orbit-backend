@@ -9,12 +9,14 @@ const postController = require ('../controllers/post.controller')
 router.post("/",verifyToken,postController.createPost)
 router.get("/",postController.getAllPosts)
 router.get("/my-posts",verifyToken,postController.getMyPosts)
-router.get('/:postId',verifyToken,validateObjectId,postController.getPostById)
-router.put('/:postId',verifyToken,validateObjectId,postController.editPost)
-router.delete('/:postId',verifyToken,validateObjectId,postController.deletePost)
 
 //Intersets routes 
 router.post('/intrests/create',verifyToken, isAdmin, postController.createIntrest)
 router.get('/intrests',verifyToken,postController.getAllIntrests)
+
+router.get('/:postId',verifyToken,validateObjectId,postController.getPostById)
+router.put('/:postId',verifyToken,validateObjectId,postController.editPost)
+router.delete('/:postId',verifyToken,validateObjectId,postController.deletePost)
+
 
 module.exports = router;

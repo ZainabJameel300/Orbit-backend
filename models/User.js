@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
     },
     profileImage: {
       type: String,
-      default: "",
+      default: "https://imgur.com/a/4WaMVMd" ,
     },
     coverImage: {
       type: String,
