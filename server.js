@@ -16,6 +16,7 @@ const adminRoutes = require('./routes/admin.route')
 const profileRoutes = require('./routes/profile.routes')
 const commentRoutes = require('./routes/comment.routes.js')
 const bookmarkRoutes = require('./routes/bookmark.routes.js')
+const likeRoutes = require('./routes/like.routes.js')
 
 // Middleware
 app.use(
@@ -35,6 +36,7 @@ app.use('/comment',commentRoutes)
 app.use('/admin', adminRoutes)
 app.use('/profile', profileRoutes)
 app.use('/bookmark',bookmarkRoutes)
+app.use('/like',likeRoutes)
 
 
 
