@@ -2,7 +2,7 @@ const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const validateObjectId = require("../middleware/validateObjectId");
 const rateLimiter = require("../middleware/rateLimiters");
-const likeController = require("../controllers/like.controller");
+const likeController = require("../controllers/likes.controller");
 
 
 router.get("/:postId", validateObjectId, likeController.getPostLikes);
