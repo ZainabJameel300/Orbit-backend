@@ -16,4 +16,6 @@ const bookmarkSchema = new Schema({
 	timestamps: true
 });
 
+bookmarkSchema.index({ user: 1, post: 1 }, { unique: true });
+
 module.exports = mongoose.model('Bookmark', bookmarkSchema);
