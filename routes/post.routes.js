@@ -10,7 +10,7 @@ router.post("/",verifyToken,postController.createPost)
 router.get("/",postController.getAllPosts)
 router.get("/my-posts",verifyToken,postController.getMyPosts)
 
-//Intersets routes
+//Intersets routes 
 router.post('/intrests/create',verifyToken, isAdmin, postController.createIntrest)
 router.get('/intrests',verifyToken,postController.getAllIntrests)
 
