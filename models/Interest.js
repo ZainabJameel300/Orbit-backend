@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 const interestSchema = new mongoose.Schema({
 	name: {
-         type: String, required: true 
+         type: String,
+          required: true 
         },
 });
 
