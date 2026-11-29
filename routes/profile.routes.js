@@ -11,6 +11,8 @@ router.get("/", profileController.getProfiles)
 
 router.get("/:userId", profileController.getProfilesById)
 
+router.put("/:userId", verifyToken, profileController.editPofile)
+
 router.post("/:userId/follow", verifyToken, profileController.createFollow)
 
 router.post("/:userId/unfollow", verifyToken, profileController.unFollow)
@@ -20,6 +22,5 @@ router.get("/:userId/following", verifyToken, profileController.getfollowing)
 router.get("/:userId/followers", verifyToken, profileController.getfollowers)
 
 
-router.put("/:userId", verifyToken, profileController.editPofile)
 
 module.exports = router;
