@@ -13,7 +13,7 @@ async function getProfiles(req, res) {
 async function getProfilesById(req, res) {
     try {
         const foundUser = await User.findById(req.params.userId)
-        return res.status(200).json(allProfiles)
+        return res.status(200).json(foundUser)
     } catch (err) {
         console.error(err)
     }
