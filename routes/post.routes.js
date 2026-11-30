@@ -8,6 +8,8 @@ const postController = require ('../controllers/post.controller')
 //Post Routes
 router.post("/",verifyToken,postController.createPost)
 router.get("/",postController.getAllPosts)
+router.get('/for-you',verifyToken,postController.getForYouPosts)
+router.get('/following',verifyToken,postController.getFollowingsPosts)
 router.get("/my-posts",verifyToken,postController.getMyPosts)
 
 //Intersets routes
