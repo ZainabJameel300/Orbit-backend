@@ -13,9 +13,16 @@ async function getProfiles(req, res) {
 async function getProfilesById(req, res) {
     try {
         const foundUser = await User.findById(req.params.userId)
-        return res.status(200).json(allProfiles)
+        if (!foundUser) {
+            return res.status(404).json({ message: 'User not found' })
+        }
+        return res.status(200).json(foundUser)
     } catch (err) {
+        if (err.name === 'CastError' && err.path === '_id') {
+            return res.status(400).json({ message: 'Invalid user ID' })
+        }
         console.error(err)
+        return res.status(500).json({ message: 'Unable to load profile' })
     }
 }
 
