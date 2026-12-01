@@ -7,9 +7,9 @@ const commentController = require('../controllers/comment.controller');
 
 router.get('/my-comments', verifyToken, commentController.getMyComments);
 
-router.post('/:postId', verifyToken, validateObjectId, commentController.createComment);
+router.post('/:postId', verifyToken, commentController.createComment);
 
-router.get('/:postId', verifyToken, validateObjectId, commentController.getPostComments);
+router.get('/:postId', verifyToken, commentController.getPostComments);
 
 router.delete('/:commentId', verifyToken, commentController.deleteComment);
 
