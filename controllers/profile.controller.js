@@ -13,9 +13,6 @@ async function getProfiles(req, res) {
 async function getProfilesById(req, res) {
     try {
         const foundUser = await User.findById(req.params.userId)
-        if (!foundUser) {
-            return res.status(404).json({ message: 'User not found' })
-        }
         return res.status(200).json(foundUser)
     } catch (err) {
         if (err.name === 'CastError' && err.path === '_id') {
@@ -56,6 +53,10 @@ async function editPofile(req, res) {
 
 async function createFollow(req, res) {
     try {
+        if (String(req.user._id) === String(req.params.userId)) {
+            return res.status(400).json({ message: 'You cannot follow yourself' })
+        }
+
         const foundFollow = await Follow.findOne({ user: req.user._id, following: req.params.userId })
 
         if (foundFollow) {
@@ -93,7 +94,7 @@ async function unFollow(req, res) {
 
 async function getfollowing(req, res) {
     try {
-        const Following = await Follow.find({ user: req.params.userId })
+        const Following = await Follow.find({ user: req.params.userId }).populate('user').populate('following')
         return res.status(200).json(Following)
     } catch (err) {
         console.log(err)
@@ -102,7 +103,7 @@ async function getfollowing(req, res) {
 
 async function getfollowers(req, res) {
     try {
-        const Following = await Follow.find({ following: req.params.userId })
+        const Following = await Follow.find({ following: req.params.userId }).populate('user').populate('following')
         return res.status(200).json(Following)
     } catch (err) {
         console.log(err)

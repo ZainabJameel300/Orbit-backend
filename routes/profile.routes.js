@@ -17,9 +17,9 @@ router.post("/:userId/follow", verifyToken, profileController.createFollow)
 
 router.post("/:userId/unfollow", verifyToken, profileController.unFollow)
 
-router.get("/:userId/following", verifyToken, profileController.getfollowing)
+router.get("/:userId/following", profileController.getfollowing)
 
-router.get("/:userId/followers", verifyToken, profileController.getfollowers)
+router.get("/:userId/followers", profileController.getfollowers)
 
 
 
