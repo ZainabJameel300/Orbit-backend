@@ -5,28 +5,44 @@ const Bookmark = require("../models/Bookmark");
 const Comment = require("../models/Comment");
 const User = require("../models/User")
 const Following = require("../models/Following")
+const cloudinary = require('../config/cloudinary')
 
 
 //Posts Functions 
 
-async function createPost(req,res){
-    try{
-        const{content,interest,image} = req.body
-        const createdPost = await Post.create({
-            content:content,
-            author: req.user._id,
-            interest:interest,
-            image:image,
-        })
-        res.status(201).json(createdPost)
-    }
-    catch(err){
-        if(err.name === 'ValidationError'){
-            return res.status(400).json({message:err.message})
-        }
-        console.log(err)
+async function createPost(req, res) {
+    try {
+        const { content, interest } = req.body;
 
-        res.status(500).json({message:'Internal Server Error'})
+        let image = "";
+
+        if (req.file) {
+            const result = await cloudinary.uploader.upload(
+                `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+                {
+                    folder: "orbit/posts"
+                }
+            );
+
+            image = result.secure_url;
+        }
+
+        const createdPost = await Post.create({
+            content: content,
+            author: req.user._id,
+            interest: interest,
+            image: image,
+        });
+
+        res.status(201).json(createdPost);
+    }
+    catch (err) {
+        if (err.name === 'ValidationError') {
+            return res.status(400).json({ message: err.message });
+        }
+
+        console.log(err);
+        res.status(500).json({ message: 'Internal Server Error' });
     }
 }
 
@@ -34,7 +50,8 @@ async function getAllPosts(req, res) {
     try {
         const allPosts = await Post.find()
             .populate('interest')
-            .populate('author');
+            .populate('author')
+            .sort({ createdAt: -1 });
 
         const postsWithCounts = await Promise.all(
             allPosts.map(async (onePost) => {
@@ -80,7 +97,8 @@ async function getForYouPosts(req, res) {
 
         const allPosts = await Post.find({interest :{$in: user.interests}})
             .populate('interest')
-            .populate('author');
+            .populate('author')
+            .sort({ createdAt: -1 });
 
         const postsWithCounts = await Promise.all(
             allPosts.map(async (onePost) => {
@@ -128,7 +146,8 @@ async function getFollowingsPosts(req, res) {
 
         const allPosts = await Post.find({author: {$in:followingIds}})
             .populate('interest')
-            .populate('author');
+            .populate('author')
+            .sort({ createdAt: -1 });
 
         const postsWithCounts = await Promise.all(
             allPosts.map(async (onePost) => {
@@ -169,7 +188,8 @@ async function getMyPosts(req, res) {
             author: req.user._id
         })
         .populate('interest')
-        .populate('author');
+        .populate('author')
+        .sort({ createdAt: -1 });
 
         const postsWithCounts = await Promise.all(
             myPosts.map(async (onePost) => {
@@ -242,26 +262,50 @@ async function getPostById(req, res) {
     }
 }
 
-async function editPost(req,res){
-    try{
-      const foundPost = await Post.findById(req.params.postId)
-      if(!foundPost){
-        return res.status(403).json({message: 'Post Not Found'})
-     }
-      if(String(foundPost.author) !== String(req.user._id)){
-        return res.status(403).json({message: 'You are not allowed to modify this post'})
-      }
-      const{content,interest,image} = req.body
-      const updatedPost = await Post.findByIdAndUpdate(req.params.postId,{
-           content:content,
-            interest:interest,
-            image:image,
-      },{new:true, runValidators:true})
-         res.status(200).json(updatedPost)
+async function editPost(req, res) {
+    try {
+        const foundPost = await Post.findById(req.params.postId);
+
+        if (!foundPost) {
+            return res.status(404).json({ message: 'Post Not Found' });
+        }
+
+        if (String(foundPost.author) !== String(req.user._id)) {
+            return res.status(403).json({
+                message: 'You are not allowed to modify this post'
+            });
+        }
+
+        const { content, interest } = req.body;
+
+        let image = foundPost.image;
+
+        if (req.file) {
+            const result = await cloudinary.uploader.upload(
+                `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+                {
+                    folder: "orbit/posts"
+                }
+            );
+
+            image = result.secure_url;
+        }
+
+        const updatedPost = await Post.findByIdAndUpdate(
+            req.params.postId,
+            {
+                content: content,
+                interest: interest,
+                image: image,
+            },
+            { new: true, runValidators: true }
+        );
+
+        res.status(200).json(updatedPost);
     }
-    catch(err){
-    console.log(err)
-    res.status(500).json({message:'Internal Server Error'})
+    catch (err) {
+        console.log(err);
+        res.status(500).json({ message: 'Internal Server Error' });
     }
 }
 
