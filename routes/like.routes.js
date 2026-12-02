@@ -5,6 +5,7 @@ const rateLimiter = require("../middleware/rateLimiters");
 const likeController = require("../controllers/likes.controller");
 
 
+router.get("/user/:userId", verifyToken, validateObjectId, likeController.getUserLikes);
 router.get("/:postId", validateObjectId, likeController.getPostLikes);
 
 
