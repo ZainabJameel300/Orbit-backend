@@ -1,5 +1,6 @@
 const User = require("../models/User")
 const Follow = require("../models/Following")
+const cloudinary = require("../config/cloudinary")
 
 async function getProfiles(req, res) {
     try {
@@ -44,6 +45,45 @@ async function editPofile(req, res) {
         console.error(err)
         return res.status(500).json({ message: 'Unable to update profile' })
     }
+}
+
+async function uploadUserImage(req, res, imageField, folder) {
+    try {
+        const foundUser = await User.findById(req.params.userId)
+
+        if (!foundUser) {
+            return res.status(404).json({ message: 'User not Found' })
+        }
+
+        if (!foundUser._id.equals(req.user._id)) {
+            return res.status(403).json({ message: 'You are not Able to change this Account' })
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ message: 'Please select an image file' })
+        }
+
+        const result = await cloudinary.uploader.upload(
+            `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+            { folder }
+        )
+
+        foundUser[imageField] = result.secure_url
+        await foundUser.save()
+
+        return res.status(200).json(foundUser)
+    } catch (err) {
+        console.error(err)
+        return res.status(500).json({ message: `Unable to upload ${imageField === 'profileImage' ? 'profile' : 'cover'} image` })
+    }
+}
+
+async function uploadProfileImage(req, res) {
+    return uploadUserImage(req, res, 'profileImage', 'orbit/profiles')
+}
+
+async function uploadCoverImage(req, res) {
+    return uploadUserImage(req, res, 'coverImage', 'orbit/covers')
 }
 
 
@@ -111,6 +151,8 @@ async function getfollowers(req, res) {
 module.exports = {
     getProfiles,
     editPofile,
+    uploadProfileImage,
+    uploadCoverImage,
     getProfilesById,
     createFollow,
     unFollow,
