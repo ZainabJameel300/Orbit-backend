@@ -1,4 +1,6 @@
 const Like = require("../models/Like");
+const Bookmark = require("../models/Bookmark");
+const Comment = require("../models/Comment");
 
 
 async function createLike(req, res) {
@@ -73,9 +75,54 @@ async function getPostLikes(req, res) {
     }
 }
 
+async function getUserLikes(req, res) {
+    try {
+        const likes = await Like.find({ user: req.params.userId })
+            .sort({ _id: -1 })
+            .populate({
+                path: 'post',
+                populate: [
+                    { path: 'author', select: 'username fullName profileImage' },
+                    { path: 'interest' }
+                ]
+            });
+
+        const likesWithPostCounts = await Promise.all(
+            likes.map(async (like) => {
+                if (!like.post) return like;
+
+                const [likesCount, commentsCount, bookmarksCount] = await Promise.all([
+                    Like.countDocuments({ post: like.post._id }),
+                    Comment.countDocuments({ post: like.post._id }),
+                    Bookmark.countDocuments({ post: like.post._id })
+                ]);
+
+                return {
+                    ...like.toObject(),
+                    post: {
+                        ...like.post.toObject(),
+                        likesCount,
+                        commentsCount,
+                        bookmarksCount
+                    }
+                };
+            })
+        );
+
+        res.status(200).json(likesWithPostCounts);
+    }
+
+    catch(err) {
+        console.log(err);
+
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
+}
+
 
 module.exports = {
     createLike,
     deleteLike,
-    getPostLikes
+    getPostLikes,
+    getUserLikes
 };
