@@ -97,9 +97,9 @@ async function getForYouPosts(req, res) {
             return res.status(404).json({ message: 'User not found' });
         }
 
-        const allPosts = await Post.find(filter,{
-            interest: { $in: user.interests }
-        })
+        filter.interest = { $in: user.interests };
+
+        const allPosts = await Post.find(filter)
             .populate('interest')
             .populate('author')
             .sort({ createdAt: -1 });
@@ -148,9 +148,9 @@ async function getFollowingsPosts(req, res) {
             (oneFollowing) => oneFollowing.following
         );
 
-        const allPosts = await Post.find(filter,{
-            author: { $in: followingIds }
-        })
+        filter.author = { $in: followingIds };
+
+        const allPosts = await Post.find(filter)
             .populate('interest')
             .populate('author')
             .sort({ createdAt: -1 });
