@@ -48,39 +48,40 @@ async function createPost(req, res) {
 
 async function getAllPosts(req, res) {
     try {
-        const allPosts = await Post.find()
+        const filter = {}
+        if(req.query.content) filter.content ={ $regex: req.query.content, $options: "i"}
+        const allPosts = await Post.find(filter)
             .populate('interest')
             .populate('author')
             .sort({ createdAt: -1 });
 
-        const postsWithCounts = await Promise.all(
-            allPosts.map(async (onePost) => {
+        const postsWithCounts = [];
 
-                const likesCount = await Like.countDocuments({
-                    post: onePost._id
-                });
+        for (const onePost of allPosts) {
 
-                const commentsCount = await Comment.countDocuments({
-                    post: onePost._id
-                });
+            const likesCount = await Like.countDocuments({
+                post: onePost._id
+            });
 
-                const bookmarksCount = await Bookmark.countDocuments({
-                    post: onePost._id
-                });
+            const commentsCount = await Comment.countDocuments({
+                post: onePost._id
+            });
 
-                return {
-                    ...onePost.toObject(),
-                    likesCount,
-                    commentsCount,
-                    bookmarksCount
-                };
-            })
-        );
+            const bookmarksCount = await Bookmark.countDocuments({
+                post: onePost._id
+            });
+
+            postsWithCounts.push({
+                ...onePost.toObject(),
+                likesCount,
+                commentsCount,
+                bookmarksCount
+            });
+        }
 
         res.status(200).json(postsWithCounts);
-    }
 
-    catch(err) {
+    } catch (err) {
         console.log(err);
         res.status(500).json({ message: 'Internal Server Error' });
     }
@@ -88,46 +89,48 @@ async function getAllPosts(req, res) {
 
 async function getForYouPosts(req, res) {
     try {
-
-        const user = await User.find(req.user._id)
+        const filter = {}
+        if(req.query.content) filter.content ={ $regex: req.query.content, $options: "i"}
+        const user = await User.findById(req.user._id);
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
-        const allPosts = await Post.find({interest :{$in: user.interests}})
+        filter.interest = { $in: user.interests };
+
+        const allPosts = await Post.find(filter)
             .populate('interest')
             .populate('author')
             .sort({ createdAt: -1 });
 
-        const postsWithCounts = await Promise.all(
-            allPosts.map(async (onePost) => {
+        const postsWithCounts = [];
 
-                const likesCount = await Like.countDocuments({
-                    post: onePost._id
-                });
+        for (const onePost of allPosts) {
 
-                const commentsCount = await Comment.countDocuments({
-                    post: onePost._id
-                });
+            const likesCount = await Like.countDocuments({
+                post: onePost._id
+            });
 
-                const bookmarksCount = await Bookmark.countDocuments({
-                    post: onePost._id
-                });
+            const commentsCount = await Comment.countDocuments({
+                post: onePost._id
+            });
 
-                return {
-                    ...onePost.toObject(),
-                    likesCount,
-                    commentsCount,
-                    bookmarksCount
-                };
-            })
-        );
+            const bookmarksCount = await Bookmark.countDocuments({
+                post: onePost._id
+            });
+
+            postsWithCounts.push({
+                ...onePost.toObject(),
+                likesCount,
+                commentsCount,
+                bookmarksCount
+            });
+        }
 
         res.status(200).json(postsWithCounts);
-    }
 
-    catch(err) {
+    } catch (err) {
         console.log(err);
         res.status(500).json({ message: 'Internal Server Error' });
     }
@@ -135,7 +138,8 @@ async function getForYouPosts(req, res) {
 
 async function getFollowingsPosts(req, res) {
     try {
-
+        const filter = {}
+        if(req.query.content) filter.content ={ $regex: req.query.content, $options: "i"}
         const followings = await Following.find({
             user: req.user._id
         });
@@ -144,39 +148,40 @@ async function getFollowingsPosts(req, res) {
             (oneFollowing) => oneFollowing.following
         );
 
-        const allPosts = await Post.find({author: {$in:followingIds}})
+        filter.author = { $in: followingIds };
+
+        const allPosts = await Post.find(filter)
             .populate('interest')
             .populate('author')
             .sort({ createdAt: -1 });
 
-        const postsWithCounts = await Promise.all(
-            allPosts.map(async (onePost) => {
+        const postsWithCounts = [];
 
-                const likesCount = await Like.countDocuments({
-                    post: onePost._id
-                });
+        for (const onePost of allPosts) {
 
-                const commentsCount = await Comment.countDocuments({
-                    post: onePost._id
-                });
+            const likesCount = await Like.countDocuments({
+                post: onePost._id
+            });
 
-                const bookmarksCount = await Bookmark.countDocuments({
-                    post: onePost._id
-                });
+            const commentsCount = await Comment.countDocuments({
+                post: onePost._id
+            });
 
-                return {
-                    ...onePost.toObject(),
-                    likesCount,
-                    commentsCount,
-                    bookmarksCount
-                };
-            })
-        );
+            const bookmarksCount = await Bookmark.countDocuments({
+                post: onePost._id
+            });
+
+            postsWithCounts.push({
+                ...onePost.toObject(),
+                likesCount,
+                commentsCount,
+                bookmarksCount
+            });
+        }
 
         res.status(200).json(postsWithCounts);
-    }
 
-    catch(err) {
+    } catch (err) {
         console.log(err);
         res.status(500).json({ message: 'Internal Server Error' });
     }
