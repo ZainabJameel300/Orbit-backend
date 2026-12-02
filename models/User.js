@@ -2,9 +2,9 @@ const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
-    fullName:{
-     type: String,
-     required: true,
+    fullName: {
+      type: String,
+      required: true,
     },
     username: {
       type: String,
@@ -23,13 +23,21 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    resetTokenHash: {
+      type: String,
+      select: false
+    },
+    resetTokenExpiresAt: {
+      type: Date,
+      select: false
+    },
     bio: {
       type: String,
       default: "",
     },
     profileImage: {
       type: String,
-      default: "" ,
+      default: "",
     },
     coverImage: {
       type: String,
