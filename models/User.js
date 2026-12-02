@@ -31,6 +31,19 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false
     },
+    passwordResetTokens: {
+      type: [
+        new mongoose.Schema(
+          { tokenHash: String, expiresAt: Date },
+          { _id: false },
+        ),
+      ],
+      select: false,
+    },
+    sessionVersion: {
+      type: Number,
+      default: 0,
+    },
     bio: {
       type: String,
       default: "",

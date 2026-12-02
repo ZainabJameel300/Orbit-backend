@@ -16,4 +16,16 @@ const forgotPasswordLimiter = rateLimit({
 
 router.post("/forgot-password", forgotPasswordLimiter, authController.forgotPassword);
 
+
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+});
+
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  authController.resetPassword
+);
+
 module.exports = router;
