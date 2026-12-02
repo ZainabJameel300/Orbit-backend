@@ -1,4 +1,6 @@
 const Bookmark = require("../models/Bookmark");
+const Like = require("../models/Like");
+const Comment = require("../models/Comment");
 
 
 async function createBookmark(req, res) {
@@ -73,10 +75,53 @@ async function getUserBookmarks(req, res) {
     }
 }
 
+async function getUserBookmarksById(req, res) {
+    try {
+        const bookmarks = await Bookmark.find({ user: req.params.userId })
+            .sort({ createdAt: -1 })
+            .populate({
+                path: 'post',
+                populate: [
+                    { path: 'author', select: 'username fullName profileImage' },
+                    { path: 'interest' }
+                ]
+            });
+
+        const bookmarksWithPostCounts = await Promise.all(
+            bookmarks.map(async (bookmark) => {
+                if (!bookmark.post) return bookmark;
+
+                const [likesCount, commentsCount, bookmarksCount] = await Promise.all([
+                    Like.countDocuments({ post: bookmark.post._id }),
+                    Comment.countDocuments({ post: bookmark.post._id }),
+                    Bookmark.countDocuments({ post: bookmark.post._id })
+                ]);
+
+                return {
+                    ...bookmark.toObject(),
+                    post: {
+                        ...bookmark.post.toObject(),
+                        likesCount,
+                        commentsCount,
+                        bookmarksCount
+                    }
+                };
+            })
+        );
+
+        res.status(200).json(bookmarksWithPostCounts);
+    }
+
+    catch(err){
+        console.log(err)
+        res.status(500).json({message:'Internal Server Error'})
+    }
+}
 
 
 module.exports = {
     createBookmark,
     deleteBookmark,
-    getUserBookmarks
+    getUserBookmarks,
+    getUserBookmarksById
 };
