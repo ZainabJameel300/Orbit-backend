@@ -6,6 +6,7 @@ const bookmarkController = require ('../controllers/bookmark.controller')
 
 
 router.get("/", verifyToken, bookmarkController.getUserBookmarks);
+router.get("/user/:userId", verifyToken, validateObjectId, bookmarkController.getUserBookmarksById);
 
 
 router.post("/:postId", verifyToken, validateObjectId, bookmarkController.createBookmark);

@@ -182,42 +182,55 @@ async function getFollowingsPosts(req, res) {
     }
 }
 
-async function getMyPosts(req, res) {
-    try {
-        const myPosts = await Post.find({
-            author: req.user._id
-        })
+async function getPostsByAuthor(authorId) {
+    const userPosts = await Post.find({
+        author: authorId
+    })
         .populate('interest')
         .populate('author')
         .sort({ createdAt: -1 });
 
-        const postsWithCounts = await Promise.all(
-            myPosts.map(async (onePost) => {
+    return Promise.all(
+        userPosts.map(async (onePost) => {
 
-                const likesCount = await Like.countDocuments({
-                    post: onePost._id
-                });
+            const likesCount = await Like.countDocuments({
+                post: onePost._id
+            });
 
-                const commentsCount = await Comment.countDocuments({
-                    post: onePost._id
-                });
+            const commentsCount = await Comment.countDocuments({
+                post: onePost._id
+            });
 
-                const bookmarksCount = await Bookmark.countDocuments({
-                    post: onePost._id
-                });
+            const bookmarksCount = await Bookmark.countDocuments({
+                post: onePost._id
+            });
 
-                return {
-                    ...onePost.toObject(),
-                    likesCount,
-                    commentsCount,
-                    bookmarksCount
-                };
-            })
-        );
+            return {
+                ...onePost.toObject(),
+                likesCount,
+                commentsCount,
+                bookmarksCount
+            };
+        })
+    );
+}
 
+async function getMyPosts(req, res) {
+    try {
+        const postsWithCounts = await getPostsByAuthor(req.user._id);
         res.status(200).json(postsWithCounts);
     }
+    catch(err) {
+        console.log(err);
+        res.status(500).json({ message: 'Internal Server Error' });
+    }
+}
 
+async function getPostsByUserId(req, res) {
+    try {
+        const postsWithCounts = await getPostsByAuthor(req.params.userId);
+        res.status(200).json(postsWithCounts);
+    }
     catch(err) {
         console.log(err);
         res.status(500).json({ message: 'Internal Server Error' });
@@ -365,6 +378,7 @@ getAllPosts,
 getForYouPosts,
 getFollowingsPosts,
 getMyPosts,
+getPostsByUserId,
 getPostById,
 editPost,
 deletePost,
