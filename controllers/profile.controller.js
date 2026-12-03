@@ -36,6 +36,7 @@ async function editPofile(req, res) {
             return res.status(403).json({ message: 'You are not Able to change this Account' })
         }
 
+        // Profile edits and interest onboarding save through this same endpoint.
         const updatedUser = await User.findByIdAndUpdate(req.params.userId, {
             fullName: req.body.fullName,
             bio: req.body.bio,
