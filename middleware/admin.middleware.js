@@ -6,6 +6,7 @@ async function requireAdmin(req, res, next) {
   }
 
   try {
+    // Read the current role from MongoDB so role changes apply on the next request.
     const user = await User.findById(req.user._id).select("role");
 
     if (!user) {

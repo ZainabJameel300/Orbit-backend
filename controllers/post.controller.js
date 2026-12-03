@@ -97,6 +97,7 @@ async function getForYouPosts(req, res) {
             return res.status(404).json({ message: 'User not found' });
         }
 
+        // The For You feed matches posts against the user's saved topic IDs.
         filter.interest = { $in: user.interests };
 
         const allPosts = await Post.find(filter)

@@ -122,6 +122,7 @@ async function forgotPassword(req, res) {
     ? req.body.email.trim().toLowerCase()
     : "";
 
+  // Give the same response whether or not the email belongs to an account.
   res.status(202).json({
     message: "If an account exists, we'll email you a reset link.",
   });
@@ -132,6 +133,7 @@ async function forgotPassword(req, res) {
     const user = await User.findOne({ email }).select("email sessionVersion");
     if (!user) return;
 
+    // Put the original token in the email link and store its SHA-256 hash in MongoDB.
     const token = randomBytes(32).toString("hex");
     const resetTokenHash = createHash("sha256").update(token).digest("hex");
     const resetUrl = new URL("/reset-password", process.env.CLIENT_URL);
@@ -241,6 +243,7 @@ async function resetPassword(req, res) {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
+    // Recheck the token in the update so two requests cannot use the same link.
     const result = await User.updateOne(
       {
         _id: user._id,
@@ -249,6 +252,7 @@ async function resetPassword(req, res) {
       {
         $set: { hashedPassword },
         $unset: { passwordResetTokens: "", resetTokenHash: "", resetTokenExpiresAt: "" },
+        // Make previously issued JWTs fail the session version check.
         $inc: { sessionVersion: 1 },
       }
     );
